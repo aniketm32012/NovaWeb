@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaShot — After Effects power. Zero bloat.</title>
+
+  <!-- Crisp Inline Geometric SVG Favicon matching Nova -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M16 48L26.5 16H33L42 35.5L47.5 16H53L43 48H36.5L27.5 28.5L22 48H16Z' fill='%23FFFFFF'/%3E%3Cpath d='M44 21L52 16.5L45.5 32.5L41 29.5L44 21Z' fill='%232563EB'/%3E%3C/svg%3E"
+  />
+
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: {
+              900: '#0F172A',
+              700: '#334155',
+              500: '#475569',
+            },
+            surface: {
+              white: '#FFFFFF',
+              soft: '#F8FAFC',
+              line: '#E2E8F0',
+            },
+            accent: {
+              600: '#2563EB',
+              700: '#1D4ED8',
+            },
+            studio: {
+              bg: '#0B0F17',
+              panel: '#111827',
+              elevated: '#182234',
+              border: '#1E293B',
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+            'panel': '0 10px 25px -8px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Crisp white surface and high-contrast ink baseline */
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .bg-dot-grid {
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Solid crisp header without translucent glass blur */
+    .header-crisp {
+      background-color: #FFFFFF;
+    }
+
+    /* Subtle checkerboard transparency grid for the NLE viewport */
+    .viewport-grid {
+      background-color: #090D16;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom clean range sliders for the Studio Inspector */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: #1E293B;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #2563EB;
+      border: 2px solid #FFFFFF;
+      margin-top: -4.5px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #3B82F6;
+    }
+    input[type="range"].studio-slider::-moz-range-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: #1E293B;
+    }
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #2563EB;
+      border: 2px solid #FFFFFF;
+    }
+  </style>
+</head>
+<body class="font-sans bg-white text-ink-900 selection:bg-accent-600 selection:text-white">
+
+  <!-- 1. Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 header-crisp border-b border-surface-line">
+    <nav aria-label="NovaShot Navigation" class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Nova Brand Logo & Back Link -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 group focus:outline-none">
+          <span class="w-9 h-9 rounded-xl bg-surface-soft border border-surface-line flex items-center justify-center group-hover:border-ink-900/30 transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M8 39L17.5 10H23L30.5 26.5L36 10H40.5L31.5 39H26L18.5 22.5L13 39H8Z" fill="#0F172A"/>
+              <path d="M33.5 15.5L40.5 11.5L34.8 25.5L31 22.8L33.5 15.5Z" fill="#2563EB"/>
+            </svg>
+          </span>
+          <span class="text-lg font-extrabold tracking-tight text-ink-900">Nova</span>
+        </a>
+
+        <span class="text-surface-line select-none">/</span>
+
+        <a href="/" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-soft hover:bg-slate-100 border border-surface-line text-xs font-medium text-ink-700 hover:text-ink-900 transition-colors">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to Nova</span>
+        </a>
+      </div>
+
+      <!-- Right: Quick Section Links -->
+      <div class="flex items-center gap-4 sm:gap-7 text-xs sm:text-sm font-medium text-ink-700">
+        <a href="#features" class="hover:text-ink-900 transition-colors">Features</a>
+        <a href="#engine" class="hover:text-ink-900 transition-colors">Engine</a>
+        <a href="#platforms" class="hover:text-ink-900 transition-colors">Platforms</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 2. Hero Section -->
+    <section class="relative py-16 sm:py-24 px-4 sm:px-6 border-b border-surface-line overflow-hidden">
+      <div aria-hidden="true" class="absolute inset-0 bg-dot-grid opacity-45 pointer-events-none"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+
+      <div class="relative max-w-4xl mx-auto text-center">
+        <!-- Status Pill -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-soft border border-surface-line text-xs font-medium text-ink-700 mb-6">
+          <span class="w-2 h-2 rounded-full bg-accent-600"></span>
+          <span>In Progress &bull; Native C++ Engine &bull; Built in India</span>
+        </div>
+
+        <!-- Product Identifier -->
+        <p class="font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-accent-600 mb-3">
+          NovaShot Desktop Studio
+        </p>
+
+        <!-- Headline -->
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink-900 leading-[1.08]">
+          After Effects power. Zero bloat.
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="mt-5 text-base sm:text-xl text-ink-500 max-w-2xl mx-auto leading-relaxed">
+          NovaShot is an AI-powered video editing and VFX desktop studio built natively in C++ for smooth playback and crisp MP4 exports on low-end hardware.
+        </p>
+
+        <!-- Hero CTAs -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="#studio-preview" class="px-5 py-3 rounded-xl text-sm font-semibold text-white bg-ink-900 hover:bg-accent-600 transition-colors">
+            Explore Studio Preview
+          </a>
+          <a href="#engine" class="px-5 py-3 rounded-xl text-sm font-semibold text-ink-900 bg-white hover:bg-surface-soft border border-surface-line transition-colors">
+            View System Specs
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive 'NovaShot Studio' Window Preview -->
+    <section id="studio-preview" class="py-16 sm:py-24 px-4 sm:px-6 bg-surface-soft border-b border-surface-line">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-600 mb-2">
+              Interactive Workspace
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900">
+              Crisp, non-glass pro compositor interface
+            </h2>
+          </div>
+          <p class="font-mono text-xs text-ink-500">
+            Drag sliders or scrub the timeline below to test live transforms
+          </p>
+        </div>
+
+        <!-- Crisp Light-Mode Outer Window Card -->
+        <div class="rounded-2xl bg-white border border-surface-line shadow-panel overflow-hidden">
+          <!-- Window Top Bar -->
+          <div class="px-4 sm:px-5 py-3 bg-surface-soft border-b border-surface-line flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="ml-2 font-mono text-xs font-semibold text-ink-900">
+                novashot-studio &mdash; Untitled_AMV.nvs
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <span class="hidden sm:inline-block font-mono text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-surface-line text-ink-700">
+                1080p &bull; 60 FPS &bull; RAM: 118 MB
+              </span>
+              <button
+                id="btn-export-mp4"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white font-mono text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+                  <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                </svg>
+                <span>Export MP4 (FFmpeg)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dark Editor Workspace Interior (Non-glass, crisp borders) -->
+          <div class="bg-studio-bg text-slate-200 p-3 sm:p-4 space-y-3">
+            <!-- Top Row: Preview Viewport + Transform & FX Inspector -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <!-- Viewport Panel (7 cols on desktop) -->
+              <div class="lg:col-span-7 rounded-xl bg-studio-panel border border-studio-border flex flex-col overflow-hidden">
+                <!-- Viewport Header -->
+                <div class="px-3.5 py-2 border-b border-studio-border flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <div class="flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 rounded bg-studio-elevated text-slate-200 border border-studio-border">COMP 01</span>
+                    <span>1920&times;1080</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span id="viewport-timecode" class="text-blue-400 font-semibold">00:00:04:12</span>
+                    <span class="text-emerald-400">60.0 fps</span>
+                  </div>
+                </div>
+
+                <!-- Interactive Preview Canvas Area -->
+                <div class="relative h-64 sm:h-72 viewport-grid flex items-center justify-center overflow-hidden select-none p-4">
+                  <!-- Safe-Area Guides -->
+                  <div aria-hidden="true" class="absolute inset-5 border border-dashed border-slate-700/60 rounded pointer-events-none"></div>
+                  <div aria-hidden="true" class="absolute inset-x-0 top-1/2 h-px bg-slate-800/70 pointer-events-none"></div>
+                  <div aria-hidden="true" class="absolute inset-y-0 left-1/2 w-px bg-slate-800/70 pointer-events-none"></div>
+
+                  <!-- Live Transformable Vector / Geometric Layer -->
+                  <div
+                    id="preview-layer"
+                    class="relative flex items-center justify-center transition-transform duration-75 ease-out"
+                    style="transform: scale(1) rotate(0deg); opacity: 1;"
+                  >
+                    <!-- Bounding Box Overlay -->
+                    <div class="relative p-5 rounded-xl border-2 border-accent-600 bg-studio-panel/90 shadow-lg">
+                      <!-- Corner Transform Handles -->
+                      <span class="absolute -top-1.5 -left-1.5 w-2.5 h-2.5 bg-white border-2 border-accent-600 rounded-xs"></span>
+                      <span class="absolute -top-1.5 -right-1.5 w-2.5 h-2.5 bg-white border-2 border-accent-600 rounded-xs"></span>
+                      <span class="absolute -bottom-1.5 -left-1.5 w-2.5 h-2.5 bg-white border-2 border-accent-600 rounded-xs"></span>
+                      <span class="absolute -bottom-1.5 -right-1.5 w-2.5 h-2.5 bg-white border-2 border-accent-600 rounded-xs"></span>
+
+                      <!-- Vector Motion Graphic Mark -->
+                      <div class="flex flex-col items-center gap-2.5">
+                        <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                          <rect x="6" y="6" width="52" height="52" rx="12" fill="#0F172A" stroke="#2563EB" stroke-width="2.5"/>
+                          <path d="M18 46L27.5 18H33L40.5 34.5L46 18H50.5L41.5 46H36L28.5 29.5L23 46H18Z" fill="#FFFFFF"/>
+                          <path d="M43.5 23.5L50.5 19.5L44.8 33.5L41 30.8L43.5 23.5Z" fill="#2563EB"/>
+                        </svg>
+                        <div class="text-center">
+                          <div class="font-mono text-[11px] font-bold tracking-wider text-white">NOVASHOT_FX_LAYER</div>
+                          <div id="fx-badge-label" class="font-mono text-[10px] text-blue-400">GLOW + VELOCITY CURVE</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Left Playback Controls Overlay -->
+                  <div class="absolute bottom-3 left-3 flex items-center gap-1.5 bg-studio-panel border border-studio-border rounded-lg p-1">
+                    <button
+                      id="btn-play-toggle"
+                      type="button"
+                      aria-label="Play or Pause Timeline"
+                      class="px-2.5 py-1 rounded bg-studio-elevated hover:bg-accent-600 text-white font-mono text-[11px] font-semibold transition-colors cursor-pointer"
+                    >
+                      &#9654; Play
+                    </button>
+                    <button
+                      id="btn-reset-transform"
+                      type="button"
+                      class="px-2.5 py-1 rounded hover:bg-studio-elevated text-slate-300 font-mono text-[11px] transition-colors cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Transform & AI VFX Inspector Panel (5 cols on desktop) -->
+              <div class="lg:col-span-5 rounded-xl bg-studio-panel border border-studio-border flex flex-col justify-between p-4">
+                <div>
+                  <div class="flex items-center justify-between pb-3 mb-3 border-b border-studio-border">
+                    <span class="font-mono text-xs font-semibold text-white">TRANSFORM &amp; KEYFRAMES</span>
+                    <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800/60">
+                      C++ SIMD
+                    </span>
+                  </div>
+
+                  <!-- Sliders Stack -->
+                  <div class="space-y-4">
+                    <!-- Scale Control -->
+                    <div>
+                      <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                        <label for="slider-scale" class="text-slate-300 flex items-center gap-1.5">
+                          <span class="w-2 h-2 rotate-45 bg-accent-600 inline-block"></span>
+                          Scale
+                        </label>
+                        <span id="val-scale" class="text-blue-400 font-semibold">100%</span>
+                      </div>
+                      <input
+                        id="slider-scale"
+                        type="range"
+                        min="50"
+                        max="145"
+                        value="100"
+                        class="w-full studio-slider"
+                      />
+                    </div>
+
+                    <!-- Rotation Control -->
+                    <div>
+                      <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                        <label for="slider-rotation" class="text-slate-300 flex items-center gap-1.5">
+                          <span class="w-2 h-2 rotate-45 bg-accent-600 inline-block"></span>
+                          Rotation
+                        </label>
+                        <span id="val-rotation" class="text-blue-400 font-semibold">0&deg;</span>
+                      </div>
+                      <input
+                        id="slider-rotation"
+                        type="range"
+                        min="-180"
+                        max="180"
+                        value="0"
+                        class="w-full studio-slider"
+                      />
+                    </div>
+
+                    <!-- Opacity Control -->
+                    <div>
+                      <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                        <label for="slider-opacity" class="text-slate-300 flex items-center gap-1.5">
+                          <span class="w-2 h-2 rotate-45 bg-accent-600 inline-block"></span>
+                          Opacity
+                        </label>
+                        <span id="val-opacity" class="text-blue-400 font-semibold">100%</span>
+                      </div>
+                      <input
+                        id="slider-opacity"
+                        type="range"
+                        min="20"
+                        max="100"
+                        value="100"
+                        class="w-full studio-slider"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active AI VFX Stack -->
+                <div class="mt-5 pt-3 border-t border-studio-border">
+                  <div class="font-mono text-[11px] text-slate-400 mb-2">ACTIVE VFX PIPELINE</div>
+                  <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                    <div class="px-2.5 py-2 rounded-lg bg-studio-elevated border border-studio-border flex items-center justify-between">
+                      <span class="text-slate-200">AI Auto-Mask</span>
+                      <span class="text-emerald-400">ON</span>
+                    </div>
+                    <div class="px-2.5 py-2 rounded-lg bg-studio-elevated border border-studio-border flex items-center justify-between">
+                      <span class="text-slate-200">Optical Flow</span>
+                      <span class="text-emerald-400">ON</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Multi-Track Timeline with Clickable/Draggable Playhead -->
+            <div class="rounded-xl bg-studio-panel border border-studio-border overflow-hidden">
+              <!-- Timeline Ruler Bar -->
+              <div class="px-3.5 py-2 bg-studio-elevated border-b border-studio-border flex items-center justify-between font-mono text-[11px] text-slate-400">
+                <span>MULTI-TRACK TIMELINE (CLICK OR DRAG TO SCRUB)</span>
+                <span id="timeline-frame-readout" class="text-slate-200">Frame 252 / 600</span>
+              </div>
+
+              <!-- Interactive Timeline Scrub Area -->
+              <div id="timeline-scrub-area" class="relative p-3 space-y-2 cursor-ew-resize select-none">
+                <!-- Draggable Playhead Needle -->
+                <div
+                  id="timeline-playhead"
+                  class="absolute top-0 bottom-0 z-20 w-0.5 bg-accent-600 pointer-events-none"
+                  style="left: 42%;"
+                >
+                  <div class="w-3 h-3 -ml-[5px] bg-accent-600 border border-white rounded-xs"></div>
+                </div>
+
+                <!-- Track V1: Video -->
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="col-span-3 sm:col-span-2 font-mono text-[11px] text-slate-300 flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800/70 font-semibold">V1</span>
+                    <span class="truncate">Video</span>
+                  </div>
+                  <div class="col-span-9 sm:col-span-10 h-8 rounded-lg bg-studio-bg border border-studio-border p-1 flex items-center gap-1.5">
+                    <div class="h-full w-7/12 rounded bg-blue-600/25 border border-blue-500/60 px-2 flex items-center justify-between font-mono text-[10px] text-blue-200 truncate">
+                      <span>Main_Clip_1080p.mp4</span>
+                      <span class="hidden sm:inline text-blue-400">60fps</span>
+                    </div>
+                    <div class="h-full w-4/12 rounded bg-blue-600/25 border border-blue-500/60 px-2 flex items-center font-mono text-[10px] text-blue-200 truncate">
+                      <span>Scene_Cut_02.mp4</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Track FX: Glow / Shake -->
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="col-span-3 sm:col-span-2 font-mono text-[11px] text-slate-300 flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800/70 font-semibold">FX</span>
+                    <span class="truncate">Glow/Shake</span>
+                  </div>
+                  <div class="col-span-9 sm:col-span-10 h-8 rounded-lg bg-studio-bg border border-studio-border p-1 flex items-center">
+                    <div class="ml-[15%] h-full w-8/12 rounded bg-indigo-500/25 border border-indigo-400/60 px-2 flex items-center justify-between font-mono text-[10px] text-indigo-200 truncate">
+                      <span>Keyframes: Impact_Shake + Deep_Glow</span>
+                      <span class="hidden sm:inline text-indigo-300">&diams; &diams; &diams;</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Track A1: Audio Waveform -->
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="col-span-3 sm:col-span-2 font-mono text-[11px] text-slate-300 flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/70 font-semibold">A1</span>
+                    <span class="truncate">Audio</span>
+                  </div>
+                  <div class="col-span-9 sm:col-span-10 h-8 rounded-lg bg-studio-bg border border-studio-border p-1 flex items-center">
+                    <div class="h-full w-11/12 rounded bg-emerald-500/20 border border-emerald-500/50 px-2 flex items-center justify-between gap-2 overflow-hidden">
+                      <span class="font-mono text-[10px] text-emerald-200 shrink-0">Beat_Sync_Master.wav</span>
+                      <!-- Crisp SVG Audio Waveform -->
+                      <svg class="w-full h-4 text-emerald-400/80" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 10 L6 4 L12 16 L18 2 L24 18 L30 6 L36 14 L42 3 L48 17 L54 7 L60 13 L66 1 L72 19 L78 5 L84 15 L90 4 L96 16 L102 8 L108 12 L114 2 L120 18 L126 6 L132 14 L138 3 L144 17 L150 5 L156 15 L162 2 L168 18 L174 7 L180 13 L186 4 L192 16 L198 6 L204 14 L210 3 L216 17 L222 8 L228 12 L234 5 L240 10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Status Strip Inside Studio Window -->
+          <div class="px-4 sm:px-5 py-3 bg-surface-soft border-t border-surface-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-700">
+            <span class="font-medium">
+              Zero Electron overhead &mdash; Direct GPU &amp; SIMD memory pipeline.
+            </span>
+            <span class="font-mono text-ink-500">
+              Offline-first &bull; Zero Watermark
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Capabilities Grid (4 Crisp Cards) -->
+    <section id="features" class="py-20 sm:py-24 px-4 sm:px-6 bg-white border-b border-surface-line">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-2xl mb-10">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-600 mb-2">
+            Core Capabilities
+          </p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-900">
+            Engineered for precision motion &amp; VFX
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-ink-500 leading-relaxed">
+            Every subsystem in NovaShot is written from scratch to deliver pro-level compositing without choking low-end machines.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Card 1: Native C++ Architecture -->
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-surface-soft border border-surface-line flex items-center justify-center text-accent-600 mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2"/>
+                  <rect x="9" y="9" width="6" height="6"/>
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+                </svg>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-ink-900">Native C++ Architecture</h3>
+              <p class="mt-2 text-sm text-ink-500 leading-relaxed">
+                No heavy Electron wrappers or bloated browser runtimes; runs smoothly on integrated graphics and low-end laptops with minimal RAM usage.
+              </p>
+            </div>
+            <div class="mt-5 pt-3.5 border-t border-surface-line font-mono text-xs text-ink-700">
+              Zero Electron &bull; Direct Hardware Acceleration
+            </div>
+          </article>
+
+          <!-- Card 2: AI-Assisted VFX -->
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-surface-soft border border-surface-line flex items-center justify-center text-accent-600 mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-ink-900">AI-Assisted VFX</h3>
+              <p class="mt-2 text-sm text-ink-500 leading-relaxed">
+                Smart motion tracking, optical-flow frame interpolation, and instant subject auto-masking built directly into the local C++ pipeline.
+              </p>
+            </div>
+            <div class="mt-5 pt-3.5 border-t border-surface-line font-mono text-xs text-ink-700">
+              On-Device Inference &bull; Private &amp; Fast
+            </div>
+          </article>
+
+          <!-- Card 3: Keyframe & Transform Precision -->
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-surface-soft border border-surface-line flex items-center justify-center text-accent-600 mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 3l9 9-9 9-9-9 9-9z"/>
+                  <circle cx="12" cy="12" r="2"/>
+                </svg>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-ink-900">Keyframe &amp; Transform Precision</h3>
+              <p class="mt-2 text-sm text-ink-500 leading-relaxed">
+                Sub-pixel scale, rotation, anchor-point control, custom Bezier velocity curves, and frame-accurate timeline time-remapping.
+              </p>
+            </div>
+            <div class="mt-5 pt-3.5 border-t border-surface-line font-mono text-xs text-ink-700">
+              Sub-Pixel Math &bull; Custom Bezier Graphs
+            </div>
+          </article>
+
+          <!-- Card 4: FFmpeg Export Engine -->
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-surface-soft border border-surface-line flex items-center justify-center text-accent-600 mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-ink-900">FFmpeg Export Engine</h3>
+              <p class="mt-2 text-sm text-ink-500 leading-relaxed">
+                Hardware-accelerated, crisp H.264 and H.265 MP4 rendering powered by native FFmpeg bindings with zero watermarks or paywalls.
+              </p>
+            </div>
+            <div class="mt-5 pt-3.5 border-t border-surface-line font-mono text-xs text-ink-700">
+              H.264 / H.265 MP4 &bull; Zero Watermark
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Technical Specs & Low-End Benchmark Strip (#engine) -->
+    <section id="engine" class="py-20 sm:py-24 px-4 sm:px-6 bg-surface-soft border-b border-surface-line">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-2xl mb-10">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-600 mb-2">
+            Engine &amp; System Specs
+          </p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-900">
+            Built to fly on everyday hardware
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-ink-500 leading-relaxed">
+            No discrete workstation GPU required. NovaShot is tuned for low-end laptops, thin-and-lights, and native Linux desktops.
+          </p>
+        </div>
+
+        <!-- Crisp Technical Spec Window Table -->
+        <div class="rounded-2xl bg-white border border-surface-line shadow-panel overflow-hidden">
+          <div class="px-5 py-3.5 bg-surface-soft border-b border-surface-line flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold text-ink-900">novashot-system-requirements</span>
+            <span class="font-mono text-[11px] font-medium text-accent-600">Low-End Verified</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-surface-line">
+            <div class="p-6">
+              <div class="font-mono text-xs font-semibold text-ink-500 uppercase">Operating Systems</div>
+              <div class="mt-2 text-lg font-extrabold text-ink-900">4 Desktop OSes</div>
+              <p class="mt-1.5 text-xs text-ink-500 leading-relaxed">
+                Windows 10/11, macOS, Linux, and first-class MintBug OS support.
+              </p>
+            </div>
+
+            <div class="p-6">
+              <div class="font-mono text-xs font-semibold text-ink-500 uppercase">Minimum Memory</div>
+              <div class="mt-2 text-lg font-extrabold text-ink-900">4 GB RAM</div>
+              <p class="mt-1.5 text-xs text-ink-500 leading-relaxed">
+                Zero-copy frame ring buffers keep memory footprint lean during 1080p edits.
+              </p>
+            </div>
+
+            <div class="p-6">
+              <div class="font-mono text-xs font-semibold text-ink-500 uppercase">Graphics / GPU</div>
+              <div class="mt-2 text-lg font-extrabold text-ink-900">Integrated Friendly</div>
+              <p class="mt-1.5 text-xs text-ink-500 leading-relaxed">
+                Runs smoothly on Intel UHD, AMD Vega iGPUs, and Apple Silicon.
+              </p>
+            </div>
+
+            <div class="p-6">
+              <div class="font-mono text-xs font-semibold text-ink-500 uppercase">Binary Footprint</div>
+              <div class="mt-2 text-lg font-extrabold text-accent-600">&lt; 50 MB Installer</div>
+              <p class="mt-1.5 text-xs text-ink-500 leading-relaxed">
+                Compiled native C++ binary with bundled FFmpeg codecs.
+              </p>
+            </div>
+          </div>
+
+          <!-- Low-End Benchmark Strip -->
+          <div class="px-5 py-4 bg-surface-soft border-t border-surface-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-ink-900">
+              Cold launch in &lt; 0.6s on standard SSDs &bull; 100% offline capable
+            </span>
+            <span class="font-mono text-ink-500">
+              Private &bull; Secure &bull; Encrypted
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Platform Compatibility Section (#platforms) -->
+    <section id="platforms" class="py-20 sm:py-24 px-4 sm:px-6 bg-white border-b border-surface-line">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-2xl mb-10">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-600 mb-2">
+            Platform Compatibility
+          </p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-900">
+            Native across Windows, macOS, Linux, and MintBug OS.
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-ink-500 leading-relaxed">
+            Built in India by Nova with native desktop builds for every major OS environment.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs font-semibold text-accent-600">DESKTOP</span>
+              <h3 class="text-lg font-bold text-ink-900 mt-1.5">Windows 10 / 11</h3>
+              <p class="text-sm text-ink-500 mt-2 leading-relaxed">
+                Native Win32 + DirectX / OpenGL pipeline for smooth low-end laptop playback.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-surface-line font-mono text-xs text-ink-700">
+              x64 &amp; ARM64 &bull; In Progress
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs font-semibold text-accent-600">DESKTOP</span>
+              <h3 class="text-lg font-bold text-ink-900 mt-1.5">macOS</h3>
+              <p class="text-sm text-ink-500 mt-2 leading-relaxed">
+                Lightweight native C++ build tuned for Apple Silicon and Intel Macs.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-surface-line font-mono text-xs text-ink-700">
+              Universal &bull; In Progress
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs font-semibold text-accent-600">DESKTOP</span>
+              <h3 class="text-lg font-bold text-ink-900 mt-1.5">Linux</h3>
+              <p class="text-sm text-ink-500 mt-2 leading-relaxed">
+                Clean AppImage and native packages with VA-API hardware video encoding.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-surface-line font-mono text-xs text-ink-700">
+              X11 &amp; Wayland &bull; In Progress
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-white border border-surface-line shadow-card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs font-semibold text-accent-600">DESKTOP</span>
+              <h3 class="text-lg font-bold text-ink-900 mt-1.5">MintBug OS</h3>
+              <p class="text-sm text-ink-500 mt-2 leading-relaxed">
+                First-class native integration engineered alongside Gentix Science.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-surface-line font-mono text-xs text-ink-700">
+              First-Class &bull; In Progress
+            </div>
+          </article>
+        </div>
+
+        <!-- Back to Main Nova Hub Banner -->
+        <div class="mt-6 rounded-2xl bg-surface-soft border border-surface-line px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-ink-700">
+          <div>
+            <span class="font-semibold text-ink-900">Part of the Nova ecosystem.</span>
+            <span class="text-ink-500">Explore NovaMail, NovaDrive, and Neon AI on the main hub.</span>
+          </div>
+          <a href="/" class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-600 hover:text-accent-700 shrink-0">
+            <span>&larr; Return to nova-in.pages.dev</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer matching nova-in.pages.dev -->
+  <footer class="bg-surface-soft border-t border-surface-line py-8 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto flex flex-col gap-3 text-xs sm:text-sm text-ink-500">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M8 39L17.5 10H23L30.5 26.5L36 10H40.5L31.5 39H26L18.5 22.5L13 39H8Z" fill="#0F172A"/>
+            <path d="M33.5 15.5L40.5 11.5L34.8 25.5L31 22.8L33.5 15.5Z" fill="#2563EB"/>
+          </svg>
+          <span class="font-bold text-ink-900">&copy; Nova 2026</span>
+          <span>&bull;</span>
+          <span>Based in India</span>
+        </div>
+
+        <div class="font-medium text-ink-700">
+          Website Built And Hosted By Nova Ltd.
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-surface-line/80 text-xs font-medium text-ink-700">
+        In Collaboration With: <br> MintBug OS - Gentix Science <br> Mendalto
+      </div>
+    </div>
+  </footer>
+
+  <!-- FFmpeg Export Simulation Modal / Toast -->
+  <div
+    id="export-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-ink-900/50 p-4"
+  >
+    <div class="w-full max-w-md rounded-2xl bg-white border border-surface-line shadow-panel overflow-hidden">
+      <div class="px-5 py-3.5 bg-surface-soft border-b border-surface-line flex items-center justify-between">
+        <span id="export-modal-title" class="font-mono text-xs font-semibold text-ink-900">
+          novashot-ffmpeg-renderer
+        </span>
+        <button
+          id="btn-close-export"
+          type="button"
+          class="font-mono text-xs text-ink-500 hover:text-ink-900 px-2 py-0.5 rounded cursor-pointer"
+        >
+          ESC
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+            <span id="export-status-text" class="font-semibold text-ink-900">Encoding H.264 MP4 (1080p60)...</span>
+            <span id="export-percent-text" class="text-accent-600 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-surface-soft border border-surface-line overflow-hidden">
+            <div id="export-progress-bar" class="h-full bg-accent-600 transition-all duration-100" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-studio-bg text-slate-300 p-3 font-mono text-[11px] leading-relaxed border border-studio-border">
+          <div class="text-slate-400">$ ffmpeg -y -f rawvideo -pix_fmt rgba -s 1920x1080 -r 60 -i pipe:0 \</div>
+          <div class="pl-3 text-blue-400">-c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p Untitled_AMV.mp4</div>
+          <div id="export-log-line" class="mt-1.5 text-emerald-400">Initializing native C++ pipe...</div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            id="btn-done-export"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-ink-900 hover:bg-accent-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Close Window
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Studio & Timeline Logic -->
+  <script>
+    (function () {
+      // Transform controls & preview layer
+      const previewLayer = document.getElementById('preview-layer');
+      const sliderScale = document.getElementById('slider-scale');
+      const sliderRotation = document.getElementById('slider-rotation');
+      const sliderOpacity = document.getElementById('slider-opacity');
+      const valScale = document.getElementById('val-scale');
+      const valRotation = document.getElementById('val-rotation');
+      const valOpacity = document.getElementById('val-opacity');
+      const btnResetTransform = document.getElementById('btn-reset-transform');
+
+      // Timeline & playback controls
+      const timelineArea = document.getElementById('timeline-scrub-area');
+      const playhead = document.getElementById('timeline-playhead');
+      const viewportTimecode = document.getElementById('viewport-timecode');
+      const timelineFrameReadout = document.getElementById('timeline-frame-readout');
+      const btnPlayToggle = document.getElementById('btn-play-toggle');
+
+      // Export modal controls
+      const btnExportMp4 = document.getElementById('btn-export-mp4');
+      const exportModal = document.getElementById('export-modal');
+      const btnCloseExport = document.getElementById('btn-close-export');
+      const btnDoneExport = document.getElementById('btn-done-export');
+      const exportProgressBar = document.getElementById('export-progress-bar');
+      const exportPercentText = document.getElementById('export-percent-text');
+      const exportStatusText = document.getElementById('export-status-text');
+      const exportLogLine = document.getElementById('export-log-line');
+
+      let playheadPct = 42;
+      let isPlaying = false;
+      let isDraggingTimeline = false;
+      let playInterval = null;
+      let exportInterval = null;
+
+      // Update live CSS transforms on the preview graphic
+      function updatePreviewTransform() {
+        const scale = parseInt(sliderScale.value, 10) / 100;
+        const rotation = parseInt(sliderRotation.value, 10);
+        const opacity = parseInt(sliderOpacity.value, 10) / 100;
+
+        valScale.textContent = sliderScale.value + '%';
+        valRotation.textContent = rotation + '\u00B0';
+        valOpacity.textContent = sliderOpacity.value + '%';
+
+        previewLayer.style.transform = `scale(${scale}) rotate(${rotation}deg)`;
+        previewLayer.style.opacity = opacity;
+      }
+
+      sliderScale.addEventListener('input', updatePreviewTransform);
+      sliderRotation.addEventListener('input', updatePreviewTransform);
+      sliderOpacity.addEventListener('input', updatePreviewTransform);
+
+      btnResetTransform.addEventListener('click', function () {
+        sliderScale.value = 100;
+        sliderRotation.value = 0;
+        sliderOpacity.value = 100;
+        updatePreviewTransform();
+      });
+
+      // Format frame number (out of 600 frames @ 60fps = 10s) into SMPTE timecode
+      function updateTimelineUI(pct) {
+        playheadPct = Math.max(0, Math.min(100, pct));
+        playhead.style.left = playheadPct + '%';
+
+        const totalFrames = 600;
+        const currentFrame = Math.round((playheadPct / 100) * totalFrames);
+        const seconds = Math.floor(currentFrame / 60);
+        const frames = currentFrame % 60;
+
+        const secStr = String(seconds).padStart(2, '0');
+        const frmStr = String(frames).padStart(2, '0');
+
+        viewportTimecode.textContent = `00:00:${secStr}:${frmStr}`;
+        timelineFrameReadout.textContent = `Frame ${currentFrame} / ${totalFrames}`;
+
+        // Subtle pulse effect while playing so the preview feels alive
+        if (isPlaying) {
+          const pulseScale = 1 + Math.sin(currentFrame * 0.25) * 0.06;
+          const baseScale = parseInt(sliderScale.value, 10) / 100;
+          const rotation = parseInt(sliderRotation.value, 10);
+          previewLayer.style.transform = `scale(${(baseScale * pulseScale).toFixed(3)}) rotate(${rotation}deg)`;
+        }
+      }
+
+      function scrubFromClientX(clientX) {
+        const rect = timelineArea.getBoundingClientRect();
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        updateTimelineUI(pct);
+      }
+
+      // Mouse scrubbing on timeline
+      timelineArea.addEventListener('mousedown', function (e) {
+        isDraggingTimeline = true;
+        scrubFromClientX(e.clientX);
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!isDraggingTimeline) return;
+        scrubFromClientX(e.clientX);
+      });
+
+      window.addEventListener('mouseup', function () {
+        isDraggingTimeline = false;
+      });
+
+      // Touch scrubbing on timeline for mobile/tablet
+      timelineArea.addEventListener('touchstart', function (e) {
+        if (e.touches.length > 0) {
+          isDraggingTimeline = true;
+          scrubFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      timelineArea.addEventListener('touchmove', function (e) {
+        if (isDraggingTimeline && e.touches.length > 0) {
+          scrubFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      timelineArea.addEventListener('touchend', function () {
+        isDraggingTimeline = false;
+      });
+
+      // Toggle simulated 60fps playback
+      btnPlayToggle.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          btnPlayToggle.innerHTML = '&#10074;&#10074; Pause';
+          playInterval = setInterval(function () {
+            let nextPct = playheadPct + 0.5;
+            if (nextPct > 100) nextPct = 0;
+            updateTimelineUI(nextPct);
+          }, 30);
+        } else {
+          btnPlayToggle.innerHTML = '&#9654; Play';
+          clearInterval(playInterval);
+          updatePreviewTransform();
+        }
+      });
+
+      // FFmpeg MP4 Export Simulation Modal
+      function openExportModal() {
+        exportModal.classList.remove('hidden');
+        exportModal.classList.add('flex');
+
+        let progress = 0;
+        exportProgressBar.style.width = '0%';
+        exportPercentText.textContent = '0%';
+        exportStatusText.textContent = 'Encoding H.264 MP4 (1080p60)...';
+        exportLogLine.textContent = 'Streaming raw RGBA frames to FFmpeg stdin...';
+
+        clearInterval(exportInterval);
+        exportInterval = setInterval(function () {
+          progress += 8;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(exportInterval);
+            exportStatusText.textContent = 'Render Complete — Untitled_AMV.mp4';
+            exportLogLine.textContent = 'Done in 1.4s (428 fps avg) • Zero watermark applied.';
+          } else if (progress > 55) {
+            exportLogLine.textContent = 'Muxing AAC 320kbps audio track & writing moov atom...';
+          }
+          exportProgressBar.style.width = progress + '%';
+          exportPercentText.textContent = progress + '%';
+        }, 90);
+      }
+
+      function closeExportModal() {
+        clearInterval(exportInterval);
+        exportModal.classList.add('hidden');
+        exportModal.classList.remove('flex');
+      }
+
+      btnExportMp4.addEventListener('click', openExportModal);
+      btnCloseExport.addEventListener('click', closeExportModal);
+      btnDoneExport.addEventListener('click', closeExportModal);
+
+      exportModal.addEventListener('click', function (e) {
+        if (e.target === exportModal) closeExportModal();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !exportModal.classList.contains('hidden')) {
+          closeExportModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
